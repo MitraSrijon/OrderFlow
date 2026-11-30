@@ -1,3 +1,4 @@
+
 package com.srijon.orderflow.security;
 
 import com.srijon.orderflow.service.CustomerUserDetailsService;
@@ -9,11 +10,9 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.security.core.userdetails.UserDetailsService;
-import org.springframework.security.web.authentication.WebAuthenticationDetails;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
@@ -22,7 +21,7 @@ import java.io.IOException;
 
 @Component
 @RequiredArgsConstructor
-public class JwtAuthenticationFilter extends OncePerRequestFilter{
+public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final JwtService jwtService;
     private final CustomerUserDetailsService customerUserDetailsService;
@@ -36,44 +35,46 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter{
 
         String authHeader = request.getHeader("Authorization");
 
-        if(authHeader == null || !authHeader.startsWith("Bearer")){
-            filterChain.doFilter(request , response);
+        if (authHeader == null || !authHeader.startsWith("Bearer ")) {
+            filterChain.doFilter(request, response);
             return;
         }
 
-        final  String jwt = authHeader.substring(7);
-        final  String email;
+        String jwt = authHeader.substring(7);
 
-        try{
-            email = jwtService.extractEmail(jwt);
-        }
-        catch (
-                JwtException | IllegalArgumentException exception
-        ){
-            filterChain.doFilter(request , response);
-            return;
-        }
+        try {
+            String email = jwtService.extractEmail(jwt);
 
-        if(email != null && SecurityContextHolder.getContext().getAuthentication() == null){
+            if (email != null &&
+                    SecurityContextHolder.getContext().getAuthentication() == null) {
 
-            UserDetails userDetails = customerUserDetailsService.loadUserByUsername(email);
+                UserDetails userDetails =
+                        customerUserDetailsService.loadUserByUsername(email);
 
-            if(jwtService.isTokenValid(jwt , userDetails)){
+                if (jwtService.isTokenValid(jwt, userDetails)) {
 
-                UsernamePasswordAuthenticationToken authenticationToken =
-                        new UsernamePasswordAuthenticationToken(
-                                userDetails,
-                                null,
-                                userDetails.getAuthorities()
-                        );
+                    UsernamePasswordAuthenticationToken authenticationToken =
+                            new UsernamePasswordAuthenticationToken(
+                                    userDetails,
+                                    null,
+                                    userDetails.getAuthorities()
+                            );
 
-                authenticationToken.setDetails(
-                        new WebAuthenticationDetailsSource()
-                                .buildDetails(request)
-                );
+                    authenticationToken.setDetails(
+                            new WebAuthenticationDetailsSource()
+                                    .buildDetails(request)
+                    );
 
-                SecurityContextHolder.getContext().setAuthentication(authenticationToken);
+                    SecurityContextHolder.getContext()
+                            .setAuthentication(authenticationToken);
+                }
             }
+
+        } catch (JwtException |
+                 IllegalArgumentException |
+                 UsernameNotFoundException exception) {
+
+            SecurityContextHolder.clearContext();
         }
 
         filterChain.doFilter(request, response);

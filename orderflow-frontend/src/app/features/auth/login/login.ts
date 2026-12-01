@@ -1,0 +1,66 @@
+import { Component, inject } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
+import { ThemeService } from '../../../core/services/theme.service';
+
+import { AuthService } from '../../../core/services/auth.service';
+
+@Component({
+  selector: 'app-login',
+  standalone: true,
+  imports: [FormsModule],
+  templateUrl: './login.html',
+  styleUrl: './login.scss',
+})
+export class LoginComponent {
+  private readonly authService = inject(AuthService);
+  private readonly router = inject(Router);
+
+  email = '';
+  password = '';
+
+  loading = false;
+  errorMessage = '';
+  showPassword = false;
+
+  readonly themeService = inject(ThemeService);
+
+  toggleTheme(): void {
+    this.themeService.toggleTheme();
+  }
+
+  onSubmit(): void {
+    if (!this.email.trim() || !this.password) {
+      this.errorMessage = 'Please enter your email and password.';
+      return;
+    }
+
+    this.loading = true;
+    this.errorMessage = '';
+
+    this.authService
+      .login({
+        email: this.email.trim(),
+        password: this.password,
+      })
+      .subscribe({
+        next: (response) => {
+          this.loading = false;
+
+          if (response.role === 'ADMIN') {
+            this.router.navigateByUrl('/');
+          } else {
+            this.errorMessage = 'Customer portal is not available yet.';
+          }
+        },
+        error: (error) => {
+          this.loading = false;
+
+          this.errorMessage =
+            error.status === 401
+              ? 'Invalid email or password.'
+              : 'Unable to login. Please try again.';
+        },
+      });
+  }
+}

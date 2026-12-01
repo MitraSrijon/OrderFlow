@@ -43,11 +43,29 @@
     </button>
 
     <div class="profile">
-      <div class="avatar">AD</div>
+      <button
+        type="button"
+        class="avatar"
+        (click)="toggleProfileMenu()"
+        aria-label="Open profile menu"
+        [attr.aria-expanded]="showProfileMenu"
+      >
+        AD
+      </button>
+
       <div class="profile-info">
         <span class="profile-name">Admin User</span>
         <span class="profile-role">Administrator</span>
       </div>
+
+      @if (showProfileMenu) {
+        <div class="profile-dropdown">
+          <button type="button" (click)="logout()">
+            <lucide-icon [img]="icons.LogOut" [size]="16"></lucide-icon>
+            <span>Logout</span>
+          </button>
+        </div>
+      }
     </div>
   </div>
 </header>

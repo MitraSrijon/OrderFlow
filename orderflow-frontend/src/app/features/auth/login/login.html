@@ -2,6 +2,7 @@
   <button type="button" class="theme-toggle" (click)="toggleTheme()">
     {{ themeService.theme() === 'dark' ? '☀ Light Mode' : '☾ Dark Mode' }}
   </button>
+
   <div class="login-card">
     <div class="brand-section">
       <div class="brand-icon">O</div>
@@ -42,6 +43,12 @@
         </div>
       </div>
 
+      @if (successMessage) {
+        <div class="success-message">
+          {{ successMessage }}
+        </div>
+      }
+
       @if (errorMessage) {
         <div class="error-message">
           {{ errorMessage }}
@@ -52,6 +59,11 @@
         {{ loading ? 'Signing in...' : 'Sign In' }}
       </button>
     </form>
+
+    <div class="register-link">
+      Don't have an account?
+      <a routerLink="/register">Create an account</a>
+    </div>
 
     <p class="footer-text">Secure access to your OrderFlow account</p>
   </div>

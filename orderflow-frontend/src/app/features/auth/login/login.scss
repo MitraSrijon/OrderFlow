@@ -199,3 +199,36 @@
     }
   }
 }
+
+.success-message {
+  margin-bottom: 18px;
+  padding: 11px 12px;
+  border-radius: 8px;
+  background: rgba(22, 163, 74, 0.08);
+  color: var(--color-success);
+  font-size: 13px;
+}
+
+.register-link {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid var(--color-border);
+  text-align: center;
+  color: var(--color-muted);
+  font-size: 14px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+
+  a {
+    color: var(--color-primary);
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}

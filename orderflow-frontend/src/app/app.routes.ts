@@ -1,9 +1,9 @@
 import { Routes } from '@angular/router';
-import { inject } from '@angular/core';
-import { Router } from '@angular/router';
 
 import { MainLayoutComponent } from './layout/main-layout/main-layout';
-import { AuthService } from './core/services/auth.service';
+
+import { authGuard } from './core/guards/auth.guard';
+import { adminGuard } from './core/guards/admin.guard';
 
 export const routes: Routes = [
   {
@@ -13,17 +13,7 @@ export const routes: Routes = [
   {
     path: '',
     component: MainLayoutComponent,
-    canActivate: [
-      () => {
-        const authService = inject(AuthService);
-
-        if (authService.isAuthenticated()) {
-          return true;
-        }
-
-        return inject(Router).createUrlTree(['/login']);
-      },
-    ],
+    canActivate: [authGuard, adminGuard],
     children: [
       {
         path: '',

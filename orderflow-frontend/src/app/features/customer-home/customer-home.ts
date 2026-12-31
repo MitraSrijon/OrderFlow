@@ -1,8 +1,10 @@
 import { Component } from '@angular/core';
+import { RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-customer-home',
-  imports: [],
+  standalone: true,
+  imports: [RouterLink],
   templateUrl: './customer-home.html',
   styleUrl: './customer-home.scss',
 })

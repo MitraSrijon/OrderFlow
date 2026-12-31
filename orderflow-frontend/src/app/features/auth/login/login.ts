@@ -59,8 +59,8 @@ export class LoginComponent {
 
           if (response.role === 'ADMIN') {
             this.router.navigateByUrl('/');
-          } else {
-            this.errorMessage = 'Customer portal is not available yet.';
+          } else if (response.role === 'CUSTOMER') {
+            this.router.navigateByUrl('/shop');
           }
         },
         error: (error) => {

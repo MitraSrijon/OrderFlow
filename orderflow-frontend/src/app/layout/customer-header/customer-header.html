@@ -1,0 +1,24 @@
+<header class="customer-header">
+  <div class="header-container">
+    <a routerLink="/shop" class="brand">
+      <div class="brand-icon">O</div>
+      <span>OrderFlow</span>
+    </a>
+
+    <nav class="navigation">
+      <a routerLink="/shop" [routerLinkActiveOptions]="{ exact: true }" routerLinkActive="active">
+        Home
+      </a>
+
+      <a routerLink="/shop/products" routerLinkActive="active"> Products </a>
+
+      <a routerLink="/shop/orders" routerLinkActive="active"> My Orders </a>
+    </nav>
+
+    <div class="header-actions">
+      <a routerLink="/shop/cart" class="cart-link"> Cart </a>
+
+      <button type="button" class="logout-button" (click)="logout()">Logout</button>
+    </div>
+  </div>
+</header>
